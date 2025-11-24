@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tablero de Dibujo</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Iconos -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+
+  <div class="container mt-5 text-center">
+    <h2 class="titulo">Tablero de Dibujo</h2>
+    <p class="text-muted">Usa el mouse para dibujar o borrar</p>
+
+    <!-- CANVAS -->
+    <canvas id="tablero" width="1000" height="600"
+      style="border:3px solid #1e3a8a; background:#f9f9f9; border-radius:10px; 
+      box-shadow:0 0 15px rgba(0,0,0,0.2); cursor:crosshair;">
+    </canvas>
+
+    <!-- HERRAMIENTAS -->
+    <div class="mt-4 d-flex justify-content-center flex-wrap gap-3 align-items-center">
+
+      <label class="fw-bold">Color:</label>
+      <input type="color" id="colorPicker" value="#1e3a8a">
+
+      <label class="fw-bold ms-3">Tamaño:</label>
+      <input type="range" id="grosor" min="1" max="20" value="2" style="width:150px;">
+
+      <button class="btn btn-custom" onclick="modo='lapiz'">
+        <i class="bi bi-pencil"></i> Lápiz
+      </button>
+
+      <button class="btn btn-custom" onclick="modo='borrador'">
+        <i class="bi bi-eraser"></i> Borrador
+      </button>
+
+      <button class="btn btn-custom" onclick="limpiar()">
+        <i class="bi bi-trash"></i> Limpiar
+      </button>
+
+      <!-- ⭐ BOTÓN GUARDAR EN BD -->
+      <button class="btn btn-success" onclick="guardarDibujo()">
+        <i class="bi bi-save"></i> Guardar dibujo
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ================================
+       JS DEL TABLERO
+  ================================= -->
+  <script>
+    const canvas = document.getElementById("tablero");
+    const ctx = canvas.getContext("2d");
+
+    let color = "#1e3a8a";
+    let grosor = 2;
+    let modo = "lapiz";
+    let dibujando = false;
+
+    // Cambios de color y grosor
+    document.getElementById("colorPicker").oninput = (e) => color = e.target.value;
+    document.getElementById("grosor").oninput = (e) => grosor = e.target.value;
+
+    // Posición real dentro del canvas
+    function pos(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) * (canvas.width / rect.width),
+        y: (event.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      dibujando = true;
+      const p = pos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (!dibujando) return;
+      const p = pos(e);
+
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (modo === "borrador") {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = grosor * 2;
+      } else {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = grosor;
+      }
+
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener("mouseup", () => dibujando = false);
+    canvas.addEventListener("mouseleave", () => dibujando = false);
+
+    function limpiar() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath();
+    }
+
+    /* ===========================================================
+       ⭐ GUARDAR DIBUJO EN LA BASE DE DATOS (CORREGIDO)
+    =========================================================== */
+    async function guardarDibujo() {
+
+      const usuario = localStorage.getItem("usuario");
+
+      if (!usuario) {
+        alert("Debes iniciar sesión");
+        window.location.href = "login.html";
+        return;
+      }
+
+      const nombre = prompt("Nombre del dibujo:", "Mi dibujo");
+      const imagen = canvas.toDataURL("image/png"); // BASE64
+
+      const res = await fetch("/api/guardar-dibujo", {
+        method: "POST",
+        credentials: "include",   // ← ← ← ⭐ OBLIGATORIO
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre,
+          imagen
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        alert("Dibujo guardado correctamente");
+        window.location.href = "guardados.html";
+      } else {
+        alert("Error al guardar el dibujo: " + (data.error || ""));
+      }
+    }
+  </script>
+
+</body>
+</html>

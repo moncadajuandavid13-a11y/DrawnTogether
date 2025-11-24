@@ -1,0 +1,111 @@
+/* Fondo general */
+body {
+  min-height: 100vh;
+  background: linear-gradient(to right, #7dd3fc, #e0f2fe);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Verdana', sans-serif;
+  padding-top: 140px; /* 🔹 más espacio desde la navbar */
+}
+
+/* Contenedor principal */
+.inicio-container {
+  text-align: center;
+  margin-top: 120px; /* 🔹 baja más todo el contenido */
+}
+
+.logo {
+  width: 240px; /* 🔹 logo más grande */
+  margin-bottom: 35px;
+}
+
+.titulo {
+  font-weight: bold;
+  color: #1e3a8a;
+  font-size: 3rem; /* 🔹 título más grande */
+  margin-bottom: 15px;
+}
+
+.lead {
+  font-size: 1.4rem; /* texto descriptivo más grande */
+  color: #1e3a8a;
+}
+
+/* Botones personalizados */
+.btn-custom {
+  background-color: #2563eb; /* Azul más fuerte */
+  border: 3px solid #1e3a8a;
+  border-radius: 15px;
+  font-size: 22px;
+  font-weight: bold;
+  padding: 14px;
+  color: white;
+  text-transform: uppercase;
+  transition: 0.3s;
+}
+
+.btn-custom:hover {
+  background-color: #1e3a8a;
+  color: white;
+  transform: scale(1.05);
+}
+
+/* Campo de código */
+.codigo-input {
+  border-radius: 10px;
+  border: 3px solid #000;
+  text-align: center;
+  font-weight: bold;
+  font-size: 18px;
+  height: 50px;
+}
+
+/* Tarjetas */
+.card-custom {
+  border: 3px solid #1e3a8a;
+  border-radius: 20px;
+  transition: 0.3s;
+  background-color: #ffffffcc;
+  padding: 25px;
+  height: 100%;
+  font-size: 1.1rem;
+}
+
+.card-custom:hover {
+  transform: scale(1.08);
+  background-color: #f0f9ff;
+}
+
+/* Iconos y títulos de las tarjetas */
+.card-custom i {
+  font-size: 3rem; /* 🔹 iconos más grandes */
+  margin-bottom: 10px;
+}
+
+.card-custom h5 {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #1e3a8a;
+}
+
+/* Footer */
+footer {
+  background-color: #f8fafc;
+  width: 100%;
+  font-weight: bold;
+  color: #1e3a8a;
+  font-size: 18px;
+  margin-top: 80px;
+  padding: 15px 0;
+}
+
+/* 🔹 Selectores avanzados */
+.card-custom:nth-child(1) {
+  border-top: 6px solid #1e3a8a;
+}
+
+.card-custom:hover h5::before {
+  content: "★ ";
+  color: gold;
+}
